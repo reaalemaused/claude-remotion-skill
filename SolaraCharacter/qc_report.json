@@ -1,0 +1,683 @@
+{
+ "proportions": {
+  "height_with_shoes_m": 1.885,
+  "height_to_top_of_hair_m": 1.923,
+  "head_height_chin_to_crown_m": 0.231,
+  "heads_tall": 8.16,
+  "bideltoid_width_m": 0.565,
+  "shoulder_joint_spacing_m": 0.447,
+  "hip_joint_height_m": 1.047
+ },
+ "symmetry": {
+  "vertices": 13380,
+  "mirror_error_mean_mm": 0.008,
+  "mirror_error_max_mm": 1.699,
+  "over_1mm": 14
+ },
+ "poses": {
+  "Idle": {
+   "frame": 61,
+   "CH_TankTop": {
+    "verts": 2536,
+    "inside_2mm": 0,
+    "inside_8mm": 0,
+    "pct_inside": 0.0,
+    "edge_stretch_max": 1.74,
+    "edges_over_1.5x": 4
+   },
+   "CH_Jeans": {
+    "verts": 3438,
+    "inside_2mm": 3,
+    "inside_8mm": 0,
+    "pct_inside": 0.09,
+    "edge_stretch_max": 1.36,
+    "edges_over_1.5x": 0
+   },
+   "CH_Body": {
+    "edge_stretch_max": 1.39,
+    "edge_squash_min": 0.9,
+    "edges_over_1.4x": 0,
+    "edges_under_0.6x": 0
+   }
+  },
+  "Walk": {
+   "frame": 191,
+   "CH_TankTop": {
+    "verts": 2536,
+    "inside_2mm": 0,
+    "inside_8mm": 0,
+    "pct_inside": 0.0,
+    "edge_stretch_max": 1.59,
+    "edges_over_1.5x": 2
+   },
+   "CH_Jeans": {
+    "verts": 3438,
+    "inside_2mm": 12,
+    "inside_8mm": 7,
+    "pct_inside": 0.35,
+    "edge_stretch_max": 1.85,
+    "edges_over_1.5x": 2
+   },
+   "CH_Body": {
+    "edge_stretch_max": 2.63,
+    "edge_squash_min": 0.39,
+    "edges_over_1.4x": 30,
+    "edges_under_0.6x": 1
+   }
+  },
+  "Run": {
+   "frame": 298,
+   "CH_TankTop": {
+    "verts": 2536,
+    "inside_2mm": 0,
+    "inside_8mm": 0,
+    "pct_inside": 0.0,
+    "edge_stretch_max": 1.48,
+    "edges_over_1.5x": 0
+   },
+   "CH_Jeans": {
+    "verts": 3438,
+    "inside_2mm": 13,
+    "inside_8mm": 9,
+    "pct_inside": 0.38,
+    "edge_stretch_max": 2.13,
+    "edges_over_1.5x": 17
+   },
+   "CH_Body": {
+    "edge_stretch_max": 2.64,
+    "edge_squash_min": 0.33,
+    "edges_over_1.4x": 50,
+    "edges_under_0.6x": 38
+   }
+  },
+  "TurnLeft": {
+   "frame": 395,
+   "CH_TankTop": {
+    "verts": 2536,
+    "inside_2mm": 1,
+    "inside_8mm": 0,
+    "pct_inside": 0.04,
+    "edge_stretch_max": 1.47,
+    "edges_over_1.5x": 0
+   },
+   "CH_Jeans": {
+    "verts": 3438,
+    "inside_2mm": 11,
+    "inside_8mm": 1,
+    "pct_inside": 0.32,
+    "edge_stretch_max": 1.55,
+    "edges_over_1.5x": 1
+   },
+   "CH_Body": {
+    "edge_stretch_max": 2.27,
+    "edge_squash_min": 0.48,
+    "edges_over_1.4x": 19,
+    "edges_under_0.6x": 1
+   }
+  },
+  "LookOverShoulder": {
+   "frame": 695,
+   "CH_TankTop": {
+    "verts": 2536,
+    "inside_2mm": 10,
+    "inside_8mm": 2,
+    "pct_inside": 0.39,
+    "edge_stretch_max": 2.16,
+    "edges_over_1.5x": 16
+   },
+   "CH_Jeans": {
+    "verts": 3438,
+    "inside_2mm": 2,
+    "inside_8mm": 0,
+    "pct_inside": 0.06,
+    "edge_stretch_max": 1.35,
+    "edges_over_1.5x": 0
+   },
+   "CH_Body": {
+    "edge_stretch_max": 2.37,
+    "edge_squash_min": 0.34,
+    "edges_over_1.4x": 68,
+    "edges_under_0.6x": 14
+   }
+  },
+  "HandGesture": {
+   "frame": 1025,
+   "CH_TankTop": {
+    "verts": 2536,
+    "inside_2mm": 0,
+    "inside_8mm": 0,
+    "pct_inside": 0.0,
+    "edge_stretch_max": 1.57,
+    "edges_over_1.5x": 2
+   },
+   "CH_Jeans": {
+    "verts": 3438,
+    "inside_2mm": 2,
+    "inside_8mm": 0,
+    "pct_inside": 0.06,
+    "edge_stretch_max": 1.39,
+    "edges_over_1.5x": 0
+   },
+   "CH_Body": {
+    "edge_stretch_max": 2.57,
+    "edge_squash_min": 0.33,
+    "edges_over_1.4x": 19,
+    "edges_under_0.6x": 32
+   }
+  },
+  "Talk": {
+   "frame": 1112,
+   "CH_TankTop": {
+    "verts": 2536,
+    "inside_2mm": 0,
+    "inside_8mm": 0,
+    "pct_inside": 0.0,
+    "edge_stretch_max": 1.58,
+    "edges_over_1.5x": 4
+   },
+   "CH_Jeans": {
+    "verts": 3438,
+    "inside_2mm": 2,
+    "inside_8mm": 0,
+    "pct_inside": 0.06,
+    "edge_stretch_max": 1.37,
+    "edges_over_1.5x": 0
+   },
+   "CH_Body": {
+    "edge_stretch_max": 5.93,
+    "edge_squash_min": 0.18,
+    "edges_over_1.4x": 172,
+    "edges_under_0.6x": 50
+   }
+  },
+  "Sit": {
+   "frame": 1501,
+   "CH_TankTop": {
+    "verts": 2536,
+    "inside_2mm": 15,
+    "inside_8mm": 4,
+    "pct_inside": 0.59,
+    "edge_stretch_max": 2.61,
+    "edges_over_1.5x": 91
+   },
+   "CH_Jeans": {
+    "verts": 3438,
+    "inside_2mm": 84,
+    "inside_8mm": 22,
+    "pct_inside": 2.44,
+    "edge_stretch_max": 3.44,
+    "edges_over_1.5x": 154
+   },
+   "CH_Body": {
+    "edge_stretch_max": 7.08,
+    "edge_squash_min": 0.16,
+    "edges_over_1.4x": 161,
+    "edges_under_0.6x": 91
+   }
+  },
+  "StandUp": {
+   "frame": 1561,
+   "CH_TankTop": {
+    "verts": 2536,
+    "inside_2mm": 0,
+    "inside_8mm": 0,
+    "pct_inside": 0.0,
+    "edge_stretch_max": 1.55,
+    "edges_over_1.5x": 2
+   },
+   "CH_Jeans": {
+    "verts": 3438,
+    "inside_2mm": 5,
+    "inside_8mm": 0,
+    "pct_inside": 0.15,
+    "edge_stretch_max": 1.39,
+    "edges_over_1.5x": 0
+   },
+   "CH_Body": {
+    "edge_stretch_max": 1.16,
+    "edge_squash_min": 0.85,
+    "edges_over_1.4x": 0,
+    "edges_under_0.6x": 0
+   }
+  },
+  "Wave": {
+   "frame": 1604,
+   "CH_TankTop": {
+    "verts": 2536,
+    "inside_2mm": 2,
+    "inside_8mm": 0,
+    "pct_inside": 0.08,
+    "edge_stretch_max": 2.2,
+    "edges_over_1.5x": 42
+   },
+   "CH_Jeans": {
+    "verts": 3438,
+    "inside_2mm": 2,
+    "inside_8mm": 0,
+    "pct_inside": 0.06,
+    "edge_stretch_max": 1.39,
+    "edges_over_1.5x": 0
+   },
+   "CH_Body": {
+    "edge_stretch_max": 13.21,
+    "edge_squash_min": 0.32,
+    "edges_over_1.4x": 96,
+    "edges_under_0.6x": 34
+   }
+  },
+  "Turntable_back": {
+   "frame": 1754,
+   "CH_TankTop": {
+    "verts": 2536,
+    "inside_2mm": 0,
+    "inside_8mm": 0,
+    "pct_inside": 0.0,
+    "edge_stretch_max": 1.61,
+    "edges_over_1.5x": 2
+   },
+   "CH_Jeans": {
+    "verts": 3438,
+    "inside_2mm": 5,
+    "inside_8mm": 0,
+    "pct_inside": 0.15,
+    "edge_stretch_max": 1.35,
+    "edges_over_1.5x": 0
+   },
+   "CH_Body": {
+    "edge_stretch_max": 1.13,
+    "edge_squash_min": 0.85,
+    "edges_over_1.4x": 0,
+    "edges_under_0.6x": 0
+   }
+  }
+ },
+ "transitions": [
+  {
+   "from": "Idle",
+   "to": "Walk",
+   "frame": 171,
+   "max_bone_step_in_transition_deg_per_frame": 6.6,
+   "bone": "toe1-2.L",
+   "max_bone_step_before_transition_deg_per_frame": 0.1
+  },
+  {
+   "from": "Walk",
+   "to": "Run",
+   "frame": 272,
+   "max_bone_step_in_transition_deg_per_frame": 15.8,
+   "bone": "foot.R",
+   "max_bone_step_before_transition_deg_per_frame": 6.8
+  },
+  {
+   "from": "Run",
+   "to": "TurnLeft",
+   "frame": 370,
+   "max_bone_step_in_transition_deg_per_frame": 13.1,
+   "bone": "foot.L",
+   "max_bone_step_before_transition_deg_per_frame": 15.8
+  },
+  {
+   "from": "TurnLeft",
+   "to": "TurnRight",
+   "frame": 405,
+   "max_bone_step_in_transition_deg_per_frame": 16.1,
+   "bone": "oris04.R",
+   "max_bone_step_before_transition_deg_per_frame": 13.1
+  },
+  {
+   "from": "TurnRight",
+   "to": "LookAround",
+   "frame": 440,
+   "max_bone_step_in_transition_deg_per_frame": 12.8,
+   "bone": "eye.L",
+   "max_bone_step_before_transition_deg_per_frame": 16.1
+  },
+  {
+   "from": "LookAround",
+   "to": "LookOverShoulder",
+   "frame": 640,
+   "max_bone_step_in_transition_deg_per_frame": 1.7,
+   "bone": "eye.R",
+   "max_bone_step_before_transition_deg_per_frame": 1.0
+  },
+  {
+   "from": "LookOverShoulder",
+   "to": "StandRelaxed",
+   "frame": 750,
+   "max_bone_step_in_transition_deg_per_frame": 0.4,
+   "bone": "wrist.R",
+   "max_bone_step_before_transition_deg_per_frame": 7.7
+  },
+  {
+   "from": "StandRelaxed",
+   "to": "HandGesture",
+   "frame": 980,
+   "max_bone_step_in_transition_deg_per_frame": 11.2,
+   "bone": "finger2-3.L",
+   "max_bone_step_before_transition_deg_per_frame": 0.1
+  },
+  {
+   "from": "HandGesture",
+   "to": "Talk",
+   "frame": 1072,
+   "max_bone_step_in_transition_deg_per_frame": 5.0,
+   "bone": "finger5-3.R",
+   "max_bone_step_before_transition_deg_per_frame": 5.4
+  },
+  {
+   "from": "Talk",
+   "to": "Expressions",
+   "frame": 1212,
+   "max_bone_step_in_transition_deg_per_frame": 4.5,
+   "bone": "finger1-2.L",
+   "max_bone_step_before_transition_deg_per_frame": 2.6
+  },
+  {
+   "from": "Expressions",
+   "to": "SitDown",
+   "frame": 1418,
+   "max_bone_step_in_transition_deg_per_frame": 22.5,
+   "bone": "upperleg01.R",
+   "max_bone_step_before_transition_deg_per_frame": 0.1
+  },
+  {
+   "from": "SitDown",
+   "to": "Sit",
+   "frame": 1456,
+   "max_bone_step_in_transition_deg_per_frame": 0.8,
+   "bone": "shoulder01.L",
+   "max_bone_step_before_transition_deg_per_frame": 22.5
+  },
+  {
+   "from": "Sit",
+   "to": "StandUp",
+   "frame": 1536,
+   "max_bone_step_in_transition_deg_per_frame": 20.3,
+   "bone": "upperleg01.R",
+   "max_bone_step_before_transition_deg_per_frame": 0.0
+  },
+  {
+   "from": "StandUp",
+   "to": "Wave",
+   "frame": 1574,
+   "max_bone_step_in_transition_deg_per_frame": 15.7,
+   "bone": "finger1-2.L",
+   "max_bone_step_before_transition_deg_per_frame": 20.3
+  },
+  {
+   "from": "Wave",
+   "to": "StandForTurntable",
+   "frame": 1624,
+   "max_bone_step_in_transition_deg_per_frame": 15.5,
+   "bone": "finger4-3.L",
+   "max_bone_step_before_transition_deg_per_frame": 6.0
+  }
+ ],
+ "materials": {
+  "objects": {
+   "CH_Belt": [
+    "MAT_Leather_Brown"
+   ],
+   "CH_Body": [
+    "MAT_Skin"
+   ],
+   "CH_Bracelet_R": [
+    "MAT_Silver"
+   ],
+   "CH_Eyebrows_Card": [
+    "MAT_Brow_Card"
+   ],
+   "CH_Eyebrows_Hair": [
+    "MAT_Hair_Brows"
+   ],
+   "CH_Eyelashes": [
+    "MAT_Eyelashes"
+   ],
+   "CH_Eyes": [
+    "MAT_Eyes"
+   ],
+   "CH_Hair": [
+    "MAT_Hair_Curly"
+   ],
+   "CH_Jeans": [
+    "MAT_Denim_Black"
+   ],
+   "CH_Jeans_Details": [
+    "MAT_Denim_Black"
+   ],
+   "CH_Jeans_Hardware": [
+    "MAT_Metal_Gunmetal"
+   ],
+   "CH_Jeans_Stitch": [
+    "MAT_Thread_Denim"
+   ],
+   "CH_Jeans_Waistband": [
+    "MAT_Denim_Black"
+   ],
+   "CH_Necklace_Chain": [
+    "MAT_Silver"
+   ],
+   "CH_Necklace_Cross": [
+    "MAT_Silver"
+   ],
+   "CH_Shoe_L_Collar": [
+    "MAT_Leather_White_Plain"
+   ],
+   "CH_Shoe_L_Eyelets": [
+    "MAT_Silver"
+   ],
+   "CH_Shoe_L_Laces": [
+    "MAT_Lace_Cotton"
+   ],
+   "CH_Shoe_L_Sole": [
+    "MAT_Rubber_Midsole",
+    "MAT_Rubber_Outsole"
+   ],
+   "CH_Shoe_L_Stitch": [
+    "MAT_Thread_Shoe"
+   ],
+   "CH_Shoe_L_Tongue": [
+    "MAT_Leather_White_Plain"
+   ],
+   "CH_Shoe_L_Upper": [
+    "MAT_Leather_White"
+   ],
+   "CH_Shoe_R_Collar": [
+    "MAT_Leather_White_Plain"
+   ],
+   "CH_Shoe_R_Eyelets": [
+    "MAT_Silver"
+   ],
+   "CH_Shoe_R_Laces": [
+    "MAT_Lace_Cotton"
+   ],
+   "CH_Shoe_R_Sole": [
+    "MAT_Rubber_Midsole",
+    "MAT_Rubber_Outsole"
+   ],
+   "CH_Shoe_R_Stitch": [
+    "MAT_Thread_Shoe"
+   ],
+   "CH_Shoe_R_Tongue": [
+    "MAT_Leather_White_Plain"
+   ],
+   "CH_Shoe_R_Upper": [
+    "MAT_Leather_White"
+   ],
+   "CH_TankTop": [
+    "MAT_Cotton_Rib"
+   ],
+   "CH_TankTop_Stitch": [
+    "MAT_Thread_White"
+   ],
+   "CH_Teeth": [
+    "MAT_Teeth"
+   ],
+   "CH_Tongue": [
+    "MAT_Tongue"
+   ],
+   "CH_Watch_Case": [
+    "MAT_Watch_Steel_Black"
+   ],
+   "CH_Watch_Dial": [
+    "MAT_Watch_Dial"
+   ],
+   "CH_Watch_Glass": [
+    "MAT_Watch_Crystal"
+   ],
+   "CH_Watch_Hands": [
+    "MAT_Watch_Hands"
+   ],
+   "CH_Watch_Metal": [
+    "MAT_Watch_Steel_Black"
+   ]
+  },
+  "objects_without_material": [],
+  "images": {
+   "Image_1": {
+    "size": [
+     512,
+     512
+    ],
+    "packed": true
+   },
+   "Image_2": {
+    "size": [
+     512,
+     512
+    ],
+    "packed": true
+   },
+   "Image_3": {
+    "size": [
+     512,
+     512
+    ],
+    "packed": true
+   },
+   "Image_4": {
+    "size": [
+     512,
+     512
+    ],
+    "packed": true
+   },
+   "Image_5": {
+    "size": [
+     512,
+     512
+    ],
+    "packed": true
+   },
+   "TEX_Skin_Albedo": {
+    "size": [
+     512,
+     512
+    ],
+    "packed": true
+   }
+  }
+ },
+ "actions": {
+  "CH_Drive": [
+   0,
+   94
+  ],
+  "CH_Expressions": [
+   0,
+   216
+  ],
+  "CH_HandGesture": [
+   0,
+   102
+  ],
+  "CH_Idle": [
+   0,
+   180
+  ],
+  "CH_Interact": [
+   0,
+   45
+  ],
+  "CH_Jump": [
+   0,
+   33
+  ],
+  "CH_LookAround": [
+   0,
+   210
+  ],
+  "CH_LookOverShoulder": [
+   0,
+   120
+  ],
+  "CH_Phone": [
+   0,
+   90
+  ],
+  "CH_RestPose": [
+   0,
+   3000
+  ],
+  "CH_Run": [
+   0,
+   27
+  ],
+  "CH_Showcase_Turntable": [
+   0,
+   240
+  ],
+  "CH_Sit": [
+   0,
+   90
+  ],
+  "CH_SitDown": [
+   0,
+   48
+  ],
+  "CH_Sprint": [
+   0,
+   15
+  ],
+  "CH_StandRelaxed": [
+   0,
+   240
+  ],
+  "CH_StandUp": [
+   0,
+   48
+  ],
+  "CH_Talk": [
+   0,
+   150
+  ],
+  "CH_TurnLeft": [
+   0,
+   45
+  ],
+  "CH_TurnRight": [
+   0,
+   45
+  ],
+  "CH_Walk": [
+   0,
+   37
+  ],
+  "CH_Wave": [
+   0,
+   60
+  ]
+ },
+ "collections": {
+  "00_RIG": 1,
+  "01_BODY": 6,
+  "02_HAIR": 2,
+  "03_CLOTHING": 20,
+  "04_ACCESSORIES": 10,
+  "05_PROPS": 3,
+  "06_SHOWCASE": 17,
+  "09_WIDGETS": 3,
+  "glTF_not_exported": 0
+ },
+ "modifiers_applied": "none - every modifier is live (Armature, Cloth, Solidify, Mask, Surface Deform, Bevel)"
+}
