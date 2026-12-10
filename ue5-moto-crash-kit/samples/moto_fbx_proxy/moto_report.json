@@ -1,0 +1,57 @@
+{
+ "Anim_Moto_Ride_Lean_Blend": {
+  "frames": 271,
+  "seconds": 4.517,
+  "keys": 19,
+  "max_hand_err_m": 0.0,
+  "max_ankle_err_m": 0.0
+ },
+ "Anim_Moto_LowSpeedTip_To_Crouch": {
+  "frames": 102,
+  "seconds": 1.7,
+  "keys": 6,
+  "max_hand_err_m": 0.00341,
+  "max_ankle_err_m": 0.0
+ },
+ "Anim_Moto_StandOnBike_Rise": {
+  "frames": 138,
+  "seconds": 2.3,
+  "keys": 7,
+  "max_hand_err_m": 0.0,
+  "max_ankle_err_m": 0.0
+ },
+ "Anim_Moto_Reaction_HeadGrab_Additive": {
+  "frames": 426,
+  "seconds": 7.1,
+  "keys": 12,
+  "max_hand_err_m": 0.00378,
+  "max_ankle_err_m": 0.0
+ },
+ "bike_sockets_cm_from_RiderRoot": {
+  "Seat": [
+   -3.7,
+   -0.0,
+   84.3
+  ],
+  "Grip_L": [
+   54.4,
+   -31.0,
+   97.3
+  ],
+  "Grip_R": [
+   54.4,
+   31.0,
+   97.3
+  ],
+  "Peg_L": [
+   -23.2,
+   -17.0,
+   43.7
+  ],
+  "Peg_R": [
+   -23.2,
+   17.0,
+   43.7
+  ]
+ }
+}
