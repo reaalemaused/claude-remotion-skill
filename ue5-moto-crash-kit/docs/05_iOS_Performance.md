@@ -25,7 +25,7 @@ Why it is cheap:
 - **Translation `ACF_IntervalFixed32NoW`**: range-reduced 11/11/10 bits, 32 bits per key
 - **Scale `ACF_Identity`**: the clips have no scale
 
-The settings are assigned to all four sequences. Curve compression stays at the project default. The three alpha curves are only a few keys each.
+The settings are assigned to all six sequences. Curve compression stays at the project default. The three alpha curves are only a few keys each.
 
 To trade exact 16-bit for smaller memory later, switch the codec to ACL (`AnimBoneCompressionCodec_ACL`, default in UE 5.3+), which uses variable bit rate and is usually smaller still. The Bitwise codec is used here because the requirement was an explicit fixed 16-bit format.
 

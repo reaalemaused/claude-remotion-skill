@@ -74,7 +74,7 @@ Entry ▸ **Grounded_Locomotion**.
 | 8 | Moto_Mounted → Grounded_Locomotion | `bGrounded` | **0.28** | Inertialization |
 | 9 | Moto_Reaction_Idle → Moto_Mounted | `bMounted` | **0.28** | Inertialization |
 | 10 | Moto_Mounted → Moto_Ragdoll | `bRagdoll` | **0.15** | Inertialization |
-| 11 | Moto_Ragdoll → Grounded_Locomotion | `bGrounded` | **0.0** | Standard. The pose-snapshot blend (0.35 s) handles it. |
+| 11 | Moto_Ragdoll → Grounded_Locomotion | `bGrounded` | **0.0** | Standard. The pose-snapshot blend (0.35 s) handles it; the get-up montage on FullBody covers the locomotion underneath. |
 
 For every transition: Priority Order 1, Bidirectional off, **Automatic Rule Based on Sequence Player = off**. Each rule graph is just the bool wired to **Can Enter Transition**, which keeps it on the fast path (no Blueprint VM). Transitions 2 and 9 run while the IK curves change. Inertialization blends the FK pose and the rig re-solves the contacts on top, so the 0.22 s hand-IK blend-out is the curve itself (HandIK_Alpha 1 → 0 over frames 0–13).
 
@@ -89,3 +89,13 @@ For every transition: Priority Order 1, Bidirectional off, **Automatic Rule Base
 | 6.2–8.5 s | Root motion is skew-warped onto the flank. Foot IK traces the tilted surface and the ankles align to the hit normal. | FullBody slot + CR |
 | 8.5 s | Rise ends. The reaction montage plays on UpperBody; the weight shift starts at 4.6 s into the reaction. | → Moto_Reaction_Idle |
 | 8.5–15.6 s | Head grab, then weight-shift idle. The stick or jump at any point stops the montage with Inertialization 0.2 s, switches to Walking and blends to locomotion in 0.25 s. | → Grounded_Locomotion |
+
+High-speed crash branch:
+
+| Time | Event | Graph |
+|---|---|---|
+| 0 s | Monitor: impact or tilt at ≥ 22 mph, giving **HighSpeedCrash**. Physics on, physical animation bracing toward the Moto_Ragdoll pose, fading out over 0.8 s. | → Moto_Ragdoll |
+| settle + 0.6 s | `RecoverFromRagdoll`: the pose is snapshotted, physics off, capsule moved under the pelvis and turned (head direction if face down, feet direction if face up), RiderState = Grounded, get-up montage on FullBody with root motion. `IsGettingUp` = true. | → Grounded_Locomotion, FullBody slot |
+| + 0–0.35 s | `RagdollSnapshotAlpha` 1 → 0: the snapshot blends into the get-up's first frame. | Blend node |
+| + 0–1.65 s (face down) / 1.75 s (face up) | Input blocked (`GetUpInterruptibleFraction` 0.75). | |
+| after that | Stick or jump: the get-up montage stops with Inertialization 0.2 s. Otherwise it ends and blends out over 0.25 s into locomotion. | Grounded_Locomotion |

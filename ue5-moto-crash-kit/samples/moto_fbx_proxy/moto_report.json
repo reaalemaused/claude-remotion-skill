@@ -4,28 +4,48 @@
   "seconds": 4.517,
   "keys": 19,
   "max_hand_err_m": 0.0,
-  "max_ankle_err_m": 0.0
+  "max_ankle_err_m": 0.0,
+  "floor_clamped_foot_frames": 0
  },
  "Anim_Moto_LowSpeedTip_To_Crouch": {
   "frames": 102,
   "seconds": 1.7,
   "keys": 6,
   "max_hand_err_m": 0.00341,
-  "max_ankle_err_m": 0.0
+  "max_ankle_err_m": 0.0,
+  "floor_clamped_foot_frames": 0
  },
  "Anim_Moto_StandOnBike_Rise": {
   "frames": 138,
   "seconds": 2.3,
   "keys": 7,
   "max_hand_err_m": 0.0,
-  "max_ankle_err_m": 0.0
+  "max_ankle_err_m": 0.0,
+  "floor_clamped_foot_frames": 0
  },
  "Anim_Moto_Reaction_HeadGrab_Additive": {
   "frames": 426,
   "seconds": 7.1,
   "keys": 12,
   "max_hand_err_m": 0.00378,
-  "max_ankle_err_m": 0.0
+  "max_ankle_err_m": 0.0,
+  "floor_clamped_foot_frames": 0
+ },
+ "Anim_Moto_GetUp_FaceDown": {
+  "frames": 132,
+  "seconds": 2.2,
+  "keys": 10,
+  "max_hand_err_m": 0.00462,
+  "max_ankle_err_m": 0.0,
+  "floor_clamped_foot_frames": 38
+ },
+ "Anim_Moto_GetUp_FaceUp": {
+  "frames": 140,
+  "seconds": 2.333,
+  "keys": 9,
+  "max_hand_err_m": 0.00415,
+  "max_ankle_err_m": 0.0,
+  "floor_clamped_foot_frames": 48
  },
  "bike_sockets_cm_from_RiderRoot": {
   "Seat": [

@@ -6,6 +6,7 @@
 //                                                             bike flank) ─► ReactionIdle (head-grab montage, upper
 //                                                             body) ─► Grounded
 //                    └─(HighSpeedCrash ≥22 mph)─► Ragdoll (physical animation fading out) ─► recover ─► Grounded
+//                                                    (+ face-down / face-up get-up montage, root motion, FullBody)
 // Any of TipCrouch (after InterruptibleAfterTipSeconds) / StandOnBike / ReactionIdle is cancelled on the SAME frame
 // the player pushes the stick or presses jump (NotifyMoveInput / NotifyJumpPressed): montages stop with an
 // inertialization blend and CharacterMovement is back in Walking before the movement component ticks.
@@ -54,12 +55,19 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Moto|Animation")
 	TObjectPtr<UAnimMontage> ReactionMontage;
 
-	/** Optional get-up montages after a ragdoll (slot FullBody). Without them the snapshot blends into locomotion. */
+	/** AM_Moto_GetUp_FaceDown (slot FullBody, root motion). Starts prone with the head along the capsule's forward.
+	 *  Without a get-up montage the ragdoll snapshot simply blends into locomotion. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Moto|Animation")
 	TObjectPtr<UAnimMontage> GetUpFaceDownMontage;
 
+	/** AM_Moto_GetUp_FaceUp (slot FullBody, root motion). Starts supine with the feet along the capsule's forward. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Moto|Animation")
 	TObjectPtr<UAnimMontage> GetUpFaceUpMontage;
+
+	/** Fraction of the get-up montage that cannot be cancelled. 0.75 = the rider is on their feet
+	 *  (face down: frame ~99 of 131, face up: frame ~105 of 139). Stick / jump after it cancel with an inertial blend. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Moto|Animation", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float GetUpInterruptibleFraction = 0.75f;
 
 	/** Warp target name used by the rise montage's Motion Warping notify (Skew Warp). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Moto|Animation")
@@ -283,7 +291,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Moto|Input")
 	bool NotifyJumpPressed();
 
-	/** True while locomotion input must be ignored (riding, ragdoll, first part of the tip). */
+	/** True while locomotion input must be ignored (riding, ragdoll, first part of the tip, first part of a get-up). */
 	UFUNCTION(BlueprintPure, Category = "Moto|Input")
 	bool BlocksLocomotionInput() const;
 
@@ -296,6 +304,10 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Moto")
 	float GetStateTime() const { return StateTime; }
+
+	/** True while a get-up montage is playing (RiderState is Grounded during it). */
+	UFUNCTION(BlueprintPure, Category = "Moto")
+	bool IsGettingUp() const { return ActiveGetUp != nullptr; }
 
 	/** -1..1, + = hanging off into a LEFT turn. */
 	UFUNCTION(BlueprintPure, Category = "Moto")
@@ -351,6 +363,9 @@ private:
 
 	void OnRiseMontageEnded(UAnimMontage* Montage, bool bInterrupted);
 	void OnReactionMontageEnded(UAnimMontage* Montage, bool bInterrupted);
+	void OnGetUpMontageEnded(UAnimMontage* Montage, bool bInterrupted);
+	bool GetUpBlocksInput() const;
+	void CancelGetUp();
 
 	TWeakObjectPtr<ACharacter> Character;
 	TWeakObjectPtr<AActor> Bike;
@@ -373,6 +388,13 @@ private:
 	FCollisionQueryParams BikeParams;
 	FOnMontageEnded RiseEndedDelegate;
 	FOnMontageEnded ReactionEndedDelegate;
+	FOnMontageEnded GetUpEndedDelegate;
+
+	/** The get-up montage currently playing (null when none). Not a UPROPERTY: the montage asset is referenced by
+	 *  GetUpFaceDownMontage / GetUpFaceUpMontage, which keep it alive. */
+	UAnimMontage* ActiveGetUp = nullptr;
+	float GetUpTime = 0.f;
+	float GetUpLength = 0.f;
 
 	EMotoRiderState State = EMotoRiderState::Grounded;
 	float StateTime = 0.f;

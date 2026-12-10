@@ -24,6 +24,8 @@ gimbal lock, quaternion sign continuity enforced per bone):
     Anim_Moto_StandOnBike_Rise           138 f (2.3 s)  crouch → stand on the side of the downed bike (root motion).
     Anim_Moto_Reaction_HeadGrab_Additive 426 f (7.1 s)  head-grab / disbelief / sigh / weight-shift idle.
                                                         Import as Local Space additive, base = its own frame 0.
+    Anim_Moto_GetUp_FaceDown             132 f (2.2 s)  prone → hands and knees → kneeling lunge → stand (root motion).
+    Anim_Moto_GetUp_FaceUp               140 f (2.33 s) supine → sit up → squat → stand (root motion).
 moto_report.json also lists bike_sockets_cm_from_RiderRoot: where to put the Seat / Grip_L / Grip_R / Peg_L / Peg_R
 sockets on the bike mesh relative to its RiderRoot socket for this exact rig (docs/01_Blender.md).
 Plus moto_curves.json (HandIK_Alpha / FootIK_Alpha / PelvisLock_Alpha keys per clip) which the UE Python importer
@@ -381,8 +383,187 @@ def clip_reaction():
     for _, p in keys: p['curves'] = {'HandIK_Alpha': 0.0, 'FootIK_Alpha': 1.0, 'PelvisLock_Alpha': 0.0}
     return keys, {'clavicle_l': 3, 'clavicle_r': 3, 'neck_01': 4, 'head': 5}
 
+# --------------------------------------------------------------------------------------------------------------------
+# GET-UPS after a high-speed ragdoll. Convention shared with UMotoRiderComponent::RecoverFromRagdoll: frame 0 has the
+# root directly under the pelvis; FACE DOWN lies with the head toward the character's forward (-Y), FACE UP lies with
+# the feet forward (head toward +Y). Root motion carries the capsule to the final stance (feet under the root).
+# Poses are authored in absolute canonical space and converted to root-relative with at_root().
+# --------------------------------------------------------------------------------------------------------------------
+GETUP_CURVES = {'HandIK_Alpha': 0.0, 'FootIK_Alpha': 0.0, 'PelvisLock_Alpha': 0.0}
+
+def at_root(pose, root):
+    """absolute canonical pose -> root-relative pose with root motion `root`."""
+    pose['root'] = root
+    pose['pelvis_pos'] = pose['pelvis_pos'] - root
+    for limb in ('arms', 'legs'):
+        for spec in pose.get(limb, {}).values():
+            if 'target' in spec: spec['target'] = spec['target'] - root
+    pose['curves'] = dict(GETUP_CURVES)
+    return pose
+
+def spine_rots(r, flex, bend=0.0, twist=0.0):
+    for i, sb in enumerate(SPINE): r[sb] = rot(flex * [0.24, 0.22, 0.2, 0.18, 0.16][i], bend * 0.2, twist * 0.2)
+    return r
+
+def ground_stand(root, arms=0.0, lean=0.0, sway=0.0):
+    """relaxed standing on flat ground, feet under the root (absolute canonical)."""
+    r = spine_rots({'pelvis': rot(0.04 + lean, sway * 0.04, 0.0)}, 0.02)
+    r['neck_01'] = rot(-0.02 - lean * 0.5); r['head'] = rot(0.02)
+    r['clavicle_l'] = rot(0, -0.04 * arms, 0); r['clavicle_r'] = rot(0, 0.04 * arms, 0)
+    a = arms
+    return {'pelvis_pos': root + V(sway * 0.02, 0.0 - lean * 0.15, 0.935 - lean * 0.05), 'rot': r,
+            'arms': {'l': {'target': root + V(0.22 + 0.12 * a, -0.02 - 0.10 * a, 0.86 + 0.10 * a), 'pole': V(0.15, 0.5, 0.0), 'hand_dir': V(0.1, -0.1 * a, -1)},
+                     'r': {'target': root + V(-0.22 - 0.12 * a, -0.02 - 0.10 * a, 0.86 + 0.10 * a), 'pole': V(-0.15, 0.5, 0.0), 'hand_dir': V(-0.1, -0.1 * a, -1)}},
+            'legs': {'l': {'target': root + V(0.11, 0.03, 0.085), 'pole': V(0.05, -0.6, 0.0)},
+                     'r': {'target': root + V(-0.11, 0.03, 0.085), 'pole': V(-0.05, -0.6, 0.0)}}}
+
+def clip_getup_facedown():
+    """prone (head forward) -> hands under shoulders -> push back to hands and knees -> kneeling lunge on the right
+    foot -> drive up, left foot steps through -> stand, small balance settle."""
+    Z = V(0, 0, 0)
+    # f0 prone, head turned to the left cheek, arms bent by the head, legs straight back, toes on the floor
+    r0 = spine_rots({'pelvis': rot(math.pi / 2)}, 0.0)
+    r0['neck_01'] = rot(-0.15, 0, 0.45); r0['head'] = rot(-0.05, 0, 0.45)
+    p0 = at_root({'pelvis_pos': V(0, 0, 0.12), 'rot': r0,
+                  'arms': {'l': {'target': V(0.34, -0.62, 0.05), 'pole': V(0.6, 0.2, 0.1), 'hand_dir': V(0.15, -1, -0.1)},
+                           'r': {'target': V(-0.34, -0.62, 0.05), 'pole': V(-0.6, 0.2, 0.1), 'hand_dir': V(-0.15, -1, -0.1)}},
+                  'legs': {'l': {'target': V(0.11, 0.885, 0.13), 'pole': V(0.05, 0.0, -1.0), 'foot_dir': V(0, 0.55, -0.83), 'ball_dir': V(0, 0.8, -0.6)},
+                           'r': {'target': V(-0.11, 0.885, 0.13), 'pole': V(-0.05, 0.0, -1.0), 'foot_dir': V(0, 0.55, -0.83), 'ball_dir': V(0, 0.8, -0.6)}}}, Z)
+    # f20 hands slide under the shoulders, head comes up to look forward
+    r1 = spine_rots({'pelvis': rot(math.pi / 2)}, -0.15)
+    r1['neck_01'] = rot(-0.35); r1['head'] = rot(-0.15)
+    p1 = at_root({'pelvis_pos': V(0, 0, 0.12), 'rot': r1,
+                  'arms': {'l': {'target': V(0.27, -0.36, 0.055), 'pole': V(0.35, 0.4, 0.6), 'hand_dir': V(0.1, -1, -0.05)},
+                           'r': {'target': V(-0.27, -0.36, 0.055), 'pole': V(-0.35, 0.4, 0.6), 'hand_dir': V(-0.1, -1, -0.05)}},
+                  'legs': {'l': {'target': V(0.11, 0.875, 0.13), 'pole': V(0.05, 0.0, -1.0), 'foot_dir': V(0, 0.55, -0.83), 'ball_dir': V(0, 0.8, -0.6)},
+                           'r': {'target': V(-0.11, 0.875, 0.13), 'pole': V(-0.05, 0.0, -1.0), 'foot_dir': V(0, 0.55, -0.83), 'ball_dir': V(0, 0.8, -0.6)}}}, Z)
+    # f31 hips rising, knees sliding forward along the floor
+    r1b = spine_rots({'pelvis': rot(1.5)}, 0.05)
+    r1b['neck_01'] = rot(-0.33); r1b['head'] = rot(-0.12)
+    p1b = at_root({'pelvis_pos': V(0, 0.05, 0.30), 'rot': r1b,
+                   'arms': {'l': {'target': V(0.27, -0.36, 0.065), 'pole': V(0.3, 0.5, 0.3), 'hand_dir': V(0.1, -1, -0.05)},
+                            'r': {'target': V(-0.27, -0.36, 0.065), 'pole': V(-0.3, 0.5, 0.3), 'hand_dir': V(-0.1, -1, -0.05)}},
+                   'legs': {'l': {'target': V(0.11, 0.84, 0.14), 'pole': V(0.03, 0.0, -1.0), 'foot_dir': V(0, 0.55, -0.83), 'ball_dir': V(0, 0.8, -0.6)},
+                            'r': {'target': V(-0.11, 0.84, 0.14), 'pole': V(-0.03, 0.0, -1.0), 'foot_dir': V(0, 0.55, -0.83), 'ball_dir': V(0, 0.8, -0.6)}}}, Z)
+    # f42 pushed back onto hands and knees (toes tucked)
+    r2 = spine_rots({'pelvis': rot(1.45)}, 0.25)
+    r2['neck_01'] = rot(-0.30); r2['head'] = rot(-0.10)
+    kneel = lambda x: {'target': V(x, 0.52, 0.16), 'pole': V(0.0, -0.5, -0.9), 'foot_dir': V(0, 0.35, -0.94), 'ball_dir': V(0, -1, -0.1)}
+    p2 = at_root({'pelvis_pos': V(0, 0.10, 0.50), 'rot': r2,
+                  'arms': {'l': {'target': V(0.27, -0.36, 0.05), 'pole': V(0.3, 0.5, 0.0), 'hand_dir': V(0.1, -1, -0.1)},
+                           'r': {'target': V(-0.27, -0.36, 0.05), 'pole': V(-0.3, 0.5, 0.0), 'hand_dir': V(-0.1, -1, -0.1)}},
+                  'legs': {'l': kneel(0.11), 'r': kneel(-0.11)}}, Z)
+    # f53 hands leave the floor, right foot swings forward off the ground
+    r2b = spine_rots({'pelvis': rot(1.0, 0.0, 0.03)}, 0.2)
+    r2b['neck_01'] = rot(-0.35); r2b['head'] = rot(-0.12)
+    p2b = at_root({'pelvis_pos': V(0, 0.13, 0.52), 'rot': r2b,
+                   'arms': {'l': {'target': V(0.30, -0.26, 0.46), 'pole': V(0.4, 0.4, -0.2), 'hand_dir': V(0.2, -0.6, -0.8)},
+                            'r': {'target': V(-0.22, -0.26, 0.44), 'pole': V(-0.4, 0.4, -0.2), 'hand_dir': V(-0.1, -0.6, -0.8)}},
+                   'legs': {'l': kneel(0.11), 'r': {'target': V(-0.12, 0.02, 0.26), 'pole': V(-0.05, -1.0, 0.1), 'foot_dir': V(0, -0.5, -0.86)}}}, Z)
+    # f64 kneeling lunge: right foot planted forward, left knee down, right hand on the right knee
+    r3 = spine_rots({'pelvis': rot(0.45, 0.0, 0.05)}, 0.12)
+    r3['neck_01'] = rot(-0.25); r3['head'] = rot(-0.10)
+    r3['clavicle_r'] = rot(0.05, 0.06, 0)
+    p3 = at_root({'pelvis_pos': V(0, 0.14, 0.52), 'rot': r3,
+                  'arms': {'l': {'target': V(0.33, -0.05, 0.64), 'pole': V(0.4, 0.4, -0.2), 'hand_dir': V(0.3, -0.2, -0.9)},
+                           'r': {'target': V(-0.16, -0.20, 0.53), 'pole': V(-0.5, 0.3, 0.0), 'hand_dir': V(0.0, -0.6, -0.8)}},
+                  'legs': {'l': {'target': V(0.11, 0.56, 0.16), 'pole': V(0.0, -0.5, -0.9), 'foot_dir': V(0, 0.35, -0.94), 'ball_dir': V(0, -1, -0.1)},
+                           'r': {'target': V(-0.12, -0.32, 0.085), 'pole': V(-0.05, -0.8, 0.3)}}}, Z)
+    # f76 weight transferring onto the right foot, left knee leaving the floor
+    r3b = spine_rots({'pelvis': rot(0.40, -0.02, 0.025)}, 0.10)
+    r3b['neck_01'] = rot(-0.22); r3b['head'] = rot(-0.08)
+    root3b = V(0, -0.075, 0)
+    p3b = at_root({'pelvis_pos': V(-0.01, 0.01, 0.66), 'rot': r3b,
+                   'arms': {'l': {'target': V(0.35, -0.17, 0.75), 'pole': V(0.4, 0.4, -0.2), 'hand_dir': V(0.35, -0.25, -0.85)},
+                            'r': {'target': V(-0.26, -0.24, 0.70), 'pole': V(-0.45, 0.35, -0.1), 'hand_dir': V(-0.2, -0.45, -0.8)}},
+                   'legs': {'l': {'target': V(0.11, 0.30, 0.30), 'pole': V(0.05, -0.9, -0.1), 'foot_dir': V(0, 0.2, -0.98)},
+                            'r': {'target': V(-0.12, -0.32, 0.085), 'pole': V(-0.05, -0.8, 0.3)}}}, root3b)
+    # f88 driving up off the right foot, left leg swinging through, arms out
+    r4 = spine_rots({'pelvis': rot(0.35, -0.04, 0.0)}, 0.08)
+    r4['neck_01'] = rot(-0.20); r4['head'] = rot(-0.05)
+    r4['clavicle_l'] = rot(0, -0.06, 0); r4['clavicle_r'] = rot(0, 0.06, 0)
+    root4 = V(0, -0.15, 0)
+    p4 = at_root({'pelvis_pos': V(-0.02, -0.12, 0.80), 'rot': r4,
+                  'arms': {'l': {'target': V(0.36, -0.28, 0.86), 'pole': V(0.4, 0.4, -0.2), 'hand_dir': V(0.4, -0.3, -0.8)},
+                           'r': {'target': V(-0.36, -0.28, 0.86), 'pole': V(-0.4, 0.4, -0.2), 'hand_dir': V(-0.4, -0.3, -0.8)}},
+                  'legs': {'l': {'target': V(0.11, -0.06, 0.22), 'pole': V(0.05, -0.9, 0.2), 'foot_dir': V(0, -0.6, -0.8)},
+                           'r': {'target': V(-0.12, -0.32, 0.085), 'pole': V(-0.05, -0.8, 0.3)}}}, root4)
+    root_end = V(0, -0.30, 0)
+    p5 = at_root(ground_stand(root_end, arms=0.6, lean=0.06, sway=0.6), root_end)   # f108 up, small overshoot
+    p6 = at_root(ground_stand(root_end, arms=0.0), root_end)                          # f131 settled
+    return [(0, p0), (20, p1), (31, p1b), (42, p2), (53, p2b), (64, p3), (76, p3b), (88, p4), (108, p5), (131, p6)], {'clavicle_l': 3, 'clavicle_r': 3, 'neck_01': 3, 'head': 5}
+
+def clip_getup_faceup():
+    """supine (feet forward) -> sit up onto the hands -> tall sit, feet drawn in, hands to the knees -> rock forward
+    into a deep squat over the feet, arms reaching forward -> stand up, settle."""
+    Z = V(0, 0, 0)
+    r0 = spine_rots({'pelvis': rot(-math.pi / 2)}, 0.0)
+    r0['neck_01'] = rot(0.12, 0, -0.3); r0['head'] = rot(0.05, 0, -0.2)
+    p0 = at_root({'pelvis_pos': V(0, 0, 0.12), 'rot': r0,
+                  'arms': {'l': {'target': V(0.30, 0.0, 0.06), 'pole': V(0.6, 0.0, 0.2), 'hand_dir': V(0.1, -1, 0)},
+                           'r': {'target': V(-0.30, 0.0, 0.06), 'pole': V(-0.6, 0.0, 0.2), 'hand_dir': V(-0.1, -1, 0)}},
+                  'legs': {'l': {'target': V(0.13, -0.83, 0.10), 'pole': V(0.05, 0.0, 1.0), 'foot_dir': V(0.1, -0.45, 0.89), 'ball_dir': V(0.1, -0.6, 0.8)},
+                           'r': {'target': V(-0.13, -0.83, 0.10), 'pole': V(-0.05, 0.0, 1.0), 'foot_dir': V(-0.1, -0.45, 0.89), 'ball_dir': V(-0.1, -0.6, 0.8)}}}, Z)
+    # f12 curling up, hands swing back off the floor
+    r0b = spine_rots({'pelvis': rot(-1.25)}, 0.25)
+    r0b['neck_01'] = rot(0.35); r0b['head'] = rot(0.15)
+    p0b = at_root({'pelvis_pos': V(0, 0.01, 0.12), 'rot': r0b,
+                   'arms': {'l': {'target': V(0.36, 0.30, 0.16), 'pole': V(0.5, 0.3, 0.2), 'hand_dir': V(0.2, 1, -0.2)},
+                            'r': {'target': V(-0.36, 0.30, 0.16), 'pole': V(-0.5, 0.3, 0.2), 'hand_dir': V(-0.2, 1, -0.2)}},
+                   'legs': {'l': {'target': V(0.13, -0.72, 0.10), 'pole': V(0.1, -0.1, 1.0), 'foot_dir': V(0.1, -0.7, 0.7)},
+                            'r': {'target': V(-0.13, -0.72, 0.10), 'pole': V(-0.1, -0.1, 1.0), 'foot_dir': V(-0.1, -0.7, 0.7)}}}, Z)
+    # f24 sit up onto the hands planted behind, knees bending
+    r1 = spine_rots({'pelvis': rot(-0.75)}, 0.20)
+    r1['neck_01'] = rot(0.25); r1['head'] = rot(0.15)
+    p1 = at_root({'pelvis_pos': V(0, 0.02, 0.12), 'rot': r1,
+                  'arms': {'l': {'target': V(0.28, 0.42, 0.06), 'pole': V(0.4, 0.5, 0.0), 'hand_dir': V(0.2, 1, -0.1)},
+                           'r': {'target': V(-0.28, 0.42, 0.06), 'pole': V(-0.4, 0.5, 0.0), 'hand_dir': V(-0.2, 1, -0.1)}},
+                  'legs': {'l': {'target': V(0.14, -0.55, 0.09), 'pole': V(0.1, -0.2, 1.0)},
+                           'r': {'target': V(-0.14, -0.55, 0.09), 'pole': V(-0.1, -0.2, 1.0)}}}, Z)
+    # f46 tall sit, feet drawn in, hands come forward to the knees
+    r2 = spine_rots({'pelvis': rot(-0.15)}, 0.30)
+    r2['neck_01'] = rot(-0.05); r2['head'] = rot(0.0)
+    p2 = at_root({'pelvis_pos': V(0, -0.02, 0.13), 'rot': r2,
+                  'arms': {'l': {'target': V(0.22, -0.40, 0.50), 'pole': V(0.4, 0.3, -0.4), 'hand_dir': V(0.0, -0.6, -0.8)},
+                           'r': {'target': V(-0.22, -0.40, 0.50), 'pole': V(-0.4, 0.3, -0.4), 'hand_dir': V(0.0, -0.6, -0.8)}},
+                  'legs': {'l': {'target': V(0.15, -0.40, 0.085), 'pole': V(0.15, -0.3, 1.0)},
+                           'r': {'target': V(-0.15, -0.40, 0.085), 'pole': V(-0.15, -0.3, 1.0)}}}, Z)
+    # f58 weight rolling forward over the feet (keeps the feet pinned flat through the transition)
+    r2b = spine_rots({'pelvis': rot(0.30)}, 0.30)
+    r2b['neck_01'] = rot(-0.25); r2b['head'] = rot(-0.08)
+    root2b = V(0, -0.06, 0)
+    p2b = at_root({'pelvis_pos': V(0, -0.14, 0.20), 'rot': r2b,
+                   'arms': {'l': {'target': V(0.25, -0.72, 0.62), 'pole': V(0.4, 0.3, -0.3), 'hand_dir': V(0.05, -0.9, -0.4)},
+                            'r': {'target': V(-0.25, -0.72, 0.62), 'pole': V(-0.4, 0.3, -0.3), 'hand_dir': V(-0.05, -0.9, -0.4)}},
+                   'legs': {'l': {'target': V(0.15, -0.40, 0.085), 'pole': V(0.2, -0.8, 0.8)},
+                            'r': {'target': V(-0.15, -0.40, 0.085), 'pole': V(-0.2, -0.8, 0.8)}}}, root2b)
+    # f70 rock forward into a deep squat over the feet, arms reaching forward for balance
+    r3 = spine_rots({'pelvis': rot(0.75)}, 0.20)
+    r3['neck_01'] = rot(-0.45); r3['head'] = rot(-0.20)
+    r3['clavicle_l'] = rot(0, 0, -0.10); r3['clavicle_r'] = rot(0, 0, 0.10)
+    root3 = V(0, -0.15, 0)
+    p3 = at_root({'pelvis_pos': V(0, -0.24, 0.40), 'rot': r3,
+                  'arms': {'l': {'target': V(0.26, -0.95, 0.78), 'pole': V(0.4, 0.2, -0.3), 'hand_dir': V(0.1, -1, -0.2)},
+                           'r': {'target': V(-0.26, -0.95, 0.78), 'pole': V(-0.4, 0.2, -0.3), 'hand_dir': V(-0.1, -1, -0.2)}},
+                  'legs': {'l': {'target': V(0.15, -0.40, 0.085), 'pole': V(0.2, -1.0, 0.3)},
+                           'r': {'target': V(-0.15, -0.40, 0.085), 'pole': V(-0.2, -1.0, 0.3)}}}, root3)
+    # f96 rising, arms lowering
+    r4 = spine_rots({'pelvis': rot(0.32)}, 0.08)
+    r4['neck_01'] = rot(-0.18); r4['head'] = rot(-0.05)
+    root4 = V(0, -0.32, 0)
+    p4 = at_root({'pelvis_pos': V(0, -0.34, 0.74), 'rot': r4,
+                  'arms': {'l': {'target': V(0.30, -0.62, 0.95), 'pole': V(0.4, 0.4, -0.2), 'hand_dir': V(0.2, -0.6, -0.8)},
+                           'r': {'target': V(-0.30, -0.62, 0.95), 'pole': V(-0.4, 0.4, -0.2), 'hand_dir': V(-0.2, -0.6, -0.8)}},
+                  'legs': {'l': {'target': V(0.14, -0.38, 0.085), 'pole': V(0.1, -0.8, 0.2)},
+                           'r': {'target': V(-0.14, -0.38, 0.085), 'pole': V(-0.1, -0.8, 0.2)}}}, root4)
+    root_end = V(0, -0.40, 0)
+    p5 = at_root(ground_stand(root_end, arms=0.5, lean=0.05, sway=-0.5), root_end)  # f118 up, small overshoot
+    p6 = at_root(ground_stand(root_end, arms=0.0), root_end)                          # f139 settled
+    return [(0, p0), (12, p0b), (24, p1), (46, p2), (58, p2b), (70, p3), (96, p4), (118, p5), (139, p6)], {'clavicle_l': 3, 'clavicle_r': 3, 'neck_01': 3, 'head': 5}
+
 CLIPS = [('Anim_Moto_Ride_Lean_Blend', 270, clip_ride), ('Anim_Moto_LowSpeedTip_To_Crouch', 101, clip_tip),
-         ('Anim_Moto_StandOnBike_Rise', 137, clip_rise), ('Anim_Moto_Reaction_HeadGrab_Additive', 425, clip_reaction)]
+         ('Anim_Moto_StandOnBike_Rise', 137, clip_rise), ('Anim_Moto_Reaction_HeadGrab_Additive', 425, clip_reaction),
+         ('Anim_Moto_GetUp_FaceDown', 131, clip_getup_facedown), ('Anim_Moto_GetUp_FaceUp', 139, clip_getup_faceup)]
 
 # --------------------------------------------------------------------------------------------------------------------
 # keying
@@ -425,7 +606,41 @@ def bake_clip(rig, name, last, builder):
             kp.interpolation = 'BEZIER'; kp.handle_left_type = 'AUTO_CLAMPED'; kp.handle_right_type = 'AUTO_CLAMPED'
         fc.update()
     act.frame_range = (0, last)
+    act['floor_clamped_frames'] = sum(clamp_feet_to_floor(rig, act, last).values())
     return act, targets, curves
+
+def clamp_feet_to_floor(rig, act, last, floor=0.0, tol=0.002):
+    """Keys are authored poses and Blender interpolates the local rotations between them, so a planted or sliding
+    foot can pitch its toes through the floor between two keys. This pass evaluates every frame and, where a ball
+    joint is below the floor plane (canonical z = `floor`), pitches the foot bone about the ankle just enough to put
+    the ball back on the floor. The ankle (the IK contact) does not move. A foot that needs it is then keyed on every
+    frame. Returns {side: frames clamped}."""
+    obj = rig.obj; sc = bpy.context.scene; obj.animation_data.action = act
+    up = V(0, 0, 1); report = {}
+    for side in ('l', 'r'):
+        foot, ball = 'foot_' + side, 'ball_' + side
+        if foot not in obj.pose.bones or ball not in obj.pose.bones: continue
+        pb = obj.pose.bones[foot]; quats = []; n_clamped = 0
+        for f in range(0, last + 1):
+            sc.frame_set(f); bpy.context.view_layer.update()
+            q = pb.rotation_quaternion.copy()
+            a = rig.to_can(pb.head); b = rig.to_can(obj.pose.bones[ball].head); v = b - a
+            if b.z < floor - tol and a.z > floor and v.length > 1e-6:
+                e0 = math.asin(max(-1.0, min(1.0, v.z / v.length)))
+                e1 = math.asin(max(-1.0, min(1.0, (floor - a.z) / v.length)))
+                k = v.cross(up)
+                if k.length > 1e-6:
+                    R = (rig.F @ Quaternion(k.normalized(), e1 - e0).to_matrix() @ rig.F.transposed()).to_4x4()
+                    h = pb.head.copy()
+                    pb.matrix = Matrix.Translation(h) @ R @ Matrix.Translation(-h) @ pb.matrix
+                    q = pb.rotation_quaternion.copy(); n_clamped += 1
+            if quats and quats[-1].dot(q) < 0: q = -q
+            quats.append(q)
+        report[side] = n_clamped
+        if n_clamped:
+            for f, q in enumerate(quats):
+                pb.rotation_quaternion = q; pb.keyframe_insert('rotation_quaternion', frame=f, group=foot)
+    return report
 
 # --------------------------------------------------------------------------------------------------------------------
 # validation: evaluate the baked action in Blender and measure contact errors at the authored keys
@@ -483,7 +698,8 @@ def main(argv):
         act, targets, curves = bake_clip(rig, name, last, builder)
         err = validate(rig, act, targets, last)
         report[name] = {'frames': last + 1, 'seconds': round((last + 1) / FPS, 3), 'keys': len(targets),
-                        'max_hand_err_m': round(err['hand'], 5), 'max_ankle_err_m': round(err['ankle'], 5)}
+                        'max_hand_err_m': round(err['hand'], 5), 'max_ankle_err_m': round(err['ankle'], 5),
+                        'floor_clamped_foot_frames': int(act.get('floor_clamped_frames', 0))}
         all_curves[name] = curves
         previews[name] = sample_positions(rig, act, last)
         if export:

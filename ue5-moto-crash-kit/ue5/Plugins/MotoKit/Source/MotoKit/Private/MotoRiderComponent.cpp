@@ -76,6 +76,7 @@ void UMotoRiderComponent::BeginPlay()
 
 	RiseEndedDelegate.BindUObject(this, &UMotoRiderComponent::OnRiseMontageEnded);
 	ReactionEndedDelegate.BindUObject(this, &UMotoRiderComponent::OnReactionMontageEnded);
+	GetUpEndedDelegate.BindUObject(this, &UMotoRiderComponent::OnGetUpMontageEnded);
 
 	// Our tick feeds the AnimInstance: make the mesh (and therefore the anim update) wait for it.
 	if (USkeletalMeshComponent* Mesh = C->GetMesh())
@@ -149,6 +150,10 @@ void UMotoRiderComponent::EnterState(EMotoRiderState NewState)
 	const EMotoRiderState Old = State;
 	State = NewState;
 	StateTime = 0.f;
+	if (NewState != EMotoRiderState::Grounded)
+	{
+		ActiveGetUp = nullptr; // mounting (or anything else) ends a get-up; its montage is stopped by that path
+	}
 	if (Old != NewState)
 	{
 		OnRiderStateChanged.Broadcast(Old, NewState);
@@ -265,14 +270,28 @@ bool UMotoRiderComponent::CanInterrupt() const
 bool UMotoRiderComponent::BlocksLocomotionInput() const
 {
 	return State == EMotoRiderState::Mounted || State == EMotoRiderState::Ragdoll
-		|| (State == EMotoRiderState::TipCrouch && StateTime < InterruptibleAfterTipSeconds);
+		|| (State == EMotoRiderState::TipCrouch && StateTime < InterruptibleAfterTipSeconds)
+		|| GetUpBlocksInput();
+}
+
+bool UMotoRiderComponent::GetUpBlocksInput() const
+{
+	return ActiveGetUp != nullptr && GetUpTime < GetUpLength * GetUpInterruptibleFraction;
 }
 
 void UMotoRiderComponent::NotifyMoveInput(FVector2D MoveAxis)
 {
-	if (MoveAxis.SizeSquared() > MoveInputDeadzone * MoveInputDeadzone && CanInterrupt())
+	if (MoveAxis.SizeSquared() <= MoveInputDeadzone * MoveInputDeadzone)
+	{
+		return;
+	}
+	if (CanInterrupt())
 	{
 		GoGrounded(true);
+	}
+	else if (ActiveGetUp && !GetUpBlocksInput())
+	{
+		CancelGetUp();
 	}
 }
 
@@ -282,7 +301,36 @@ bool UMotoRiderComponent::NotifyJumpPressed()
 	{
 		GoGrounded(true);
 	}
+	else if (ActiveGetUp)
+	{
+		if (GetUpBlocksInput())
+		{
+			return false;
+		}
+		CancelGetUp();
+	}
 	return State == EMotoRiderState::Grounded;
+}
+
+void UMotoRiderComponent::CancelGetUp()
+{
+	UAnimMontage* GetUp = ActiveGetUp;
+	ActiveGetUp = nullptr; // first: the ended callback fired by the stop below must find nothing to do
+	if (UAnimInstance* AI = GetAnimInstance())
+	{
+		FMontageBlendSettings Blend;
+		Blend.Blend.BlendTime = InterruptBlendSeconds;
+		Blend.BlendMode = EMontageBlendMode::Inertialization;
+		AI->Montage_StopWithBlendSettings(Blend, GetUp);
+	}
+}
+
+void UMotoRiderComponent::OnGetUpMontageEnded(UAnimMontage* Montage, bool bInterrupted)
+{
+	if (Montage == ActiveGetUp)
+	{
+		ActiveGetUp = nullptr;
+	}
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -607,10 +655,20 @@ void UMotoRiderComponent::RecoverFromRagdoll()
 	SnapshotAlpha = 1.f;
 	GoGrounded(false);
 
+	// The get-up clips start with their root under the pelvis (face down: head toward +X of the root, face up: feet
+	// toward +X), which is where the capsule was just put. Root motion walks the capsule to the feet. The ragdoll
+	// snapshot (SnapshotAlpha) covers the difference between the physics pose and the clip's first frame.
 	UAnimMontage* GetUp = bFaceUp ? GetUpFaceUpMontage : GetUpFaceDownMontage;
 	if (AI && GetUp)
 	{
-		AI->Montage_Play(GetUp, 1.f, EMontagePlayReturnType::MontageLength, 0.f, true);
+		const float Length = AI->Montage_Play(GetUp, 1.f, EMontagePlayReturnType::MontageLength, 0.f, true);
+		if (Length > 0.f)
+		{
+			ActiveGetUp = GetUp;
+			GetUpTime = 0.f;
+			GetUpLength = Length;
+			AI->Montage_SetEndDelegate(GetUpEndedDelegate, GetUp);
+		}
 	}
 }
 
@@ -638,6 +696,15 @@ void UMotoRiderComponent::TickComponent(float DeltaTime, ELevelTick TickType, FA
 		break;
 	default:
 		break;
+	}
+
+	if (ActiveGetUp)
+	{
+		GetUpTime += Dt;
+		if (GetUpTime > GetUpLength + 1.f)
+		{
+			ActiveGetUp = nullptr; // safety net if the end delegate was cleared by someone else's Montage_Play
+		}
 	}
 
 	if (SnapshotAlpha > 0.f)

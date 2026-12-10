@@ -1,15 +1,16 @@
 """
-import_moto_anims.py — Unreal Editor Python (UE 5.3 / 5.4 / 5.5). Imports the four Blender clips onto the UE5
+import_moto_anims.py — Unreal Editor Python (UE 5.3 / 5.4 / 5.5). Imports the six Blender clips onto the UE5
 Mannequin skeleton and finishes every asset setting the MotoKit pipeline needs:
 
   * FBX import at 60 fps (custom sample rate), animation only, onto SKELETON_PATH
   * HandIK_Alpha / FootIK_Alpha / PelvisLock_Alpha float curves written from moto_curves.json
-  * Anim_Moto_StandOnBike_Rise  : root motion ON (root lock = ref pose)
+  * Anim_Moto_StandOnBike_Rise, Anim_Moto_GetUp_FaceDown, Anim_Moto_GetUp_FaceUp : root motion ON (root lock = ref pose)
   * Anim_Moto_Reaction_HeadGrab_Additive : Local Space additive, base pose = its own frame 0
   * 16-bit compression: ABC_Moto_16bit (Bitwise codec, rotation Fixed48NoW = 3 x 16 bit, translation
-    IntervalFixed32NoW, scale Identity) assigned to all four sequences
+    IntervalFixed32NoW, scale Identity) assigned to all six sequences
   * montages: AM_Moto_StandOnBike_Rise (slot DefaultGroup.FullBody, Motion Warping window "BikeTop", Skew Warp,
-    translation incl. Z) and AM_Moto_Reaction_HeadGrab (slot DefaultGroup.UpperBody)
+    translation incl. Z), AM_Moto_Reaction_HeadGrab (slot DefaultGroup.UpperBody),
+    AM_Moto_GetUp_FaceDown and AM_Moto_GetUp_FaceUp (slot DefaultGroup.FullBody, root motion)
 
 RUN
   1. Edit ▸ Plugins: enable "Python Editor Script Plugin" (+ "Motion Warping", "Control Rig"), restart.
@@ -34,9 +35,13 @@ CLIPS = [
     'Anim_Moto_LowSpeedTip_To_Crouch',
     'Anim_Moto_StandOnBike_Rise',
     'Anim_Moto_Reaction_HeadGrab_Additive',
+    'Anim_Moto_GetUp_FaceDown',
+    'Anim_Moto_GetUp_FaceUp',
 ]
 RISE = 'Anim_Moto_StandOnBike_Rise'
 REACTION = 'Anim_Moto_Reaction_HeadGrab_Additive'
+GETUPS = {'Anim_Moto_GetUp_FaceDown': 'AM_Moto_GetUp_FaceDown', 'Anim_Moto_GetUp_FaceUp': 'AM_Moto_GetUp_FaceUp'}
+ROOT_MOTION = (RISE,) + tuple(GETUPS)
 RISE_WARP_START_S = 0.0          # warp window covers the whole climb: root motion runs frames 0..100
 RISE_WARP_END_S = 100.0 / FPS
 WARP_TARGET = 'BikeTop'
@@ -201,7 +206,7 @@ def main():
     dest = arg('--dest', '/Game/Moto/Animations')
     skeleton_path = arg('--skeleton', '/Game/Characters/Mannequins/Meshes/SK_Mannequin')
     if not src or not os.path.isdir(src):
-        raise RuntimeError('pass --src <folder with the four FBX files and moto_curves.json>')
+        raise RuntimeError('pass --src <folder with the six FBX files and moto_curves.json>')
     skeleton = EAL.load_asset(skeleton_path)
     if not isinstance(skeleton, unreal.Skeleton):
         raise RuntimeError('no Skeleton at %s (pass --skeleton)' % skeleton_path)
@@ -218,8 +223,8 @@ def main():
             raise RuntimeError('missing ' + fbx)
         seq = import_clip(fbx, dest, skeleton)
         write_curves(seq, curves[name])
-        seq.set_editor_property('enable_root_motion', name == RISE)
-        if name == RISE:
+        seq.set_editor_property('enable_root_motion', name in ROOT_MOTION)
+        if name in ROOT_MOTION:
             seq.set_editor_property('root_motion_root_lock', unreal.RootMotionRootLock.REF_POSE)
             seq.set_editor_property('force_root_lock', False)
         if name == REACTION:
@@ -236,7 +241,11 @@ def main():
     EAL.save_loaded_asset(rise_m)
     react_m = make_montage(seqs[REACTION], dest, 'AM_Moto_Reaction_HeadGrab', 'UpperBody', 0.20, 0.25)
     EAL.save_loaded_asset(react_m)
-    log('done: %d sequences + 2 montages in %s' % (len(seqs), dest))
+    for seq_name, montage_name in GETUPS.items():
+        # blend in short (the ragdoll pose snapshot already covers the hand-off), blend out long into locomotion
+        getup_m = make_montage(seqs[seq_name], dest, montage_name, 'FullBody', 0.10, 0.25)
+        EAL.save_loaded_asset(getup_m)
+    log('done: %d sequences + %d montages in %s' % (len(seqs), 2 + len(GETUPS), dest))
 
 
 main()
