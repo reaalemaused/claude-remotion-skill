@@ -137,6 +137,9 @@ before writing JS.
   `material`; `BodyCreationSettings` holds a reference to its shape). Keep one with
   `AddRef()`, drop it with `Release()`; don't `destroy` a ref-counted object that
   something else still owns.
+- `BodyCreationSettings` takes a built `Shape`, not `ShapeSettings`: call
+  `settings.Create().Get()` first (or a direct constructor like `new Jolt.SphereShape(r)`).
+  Passing settings crashes in WASM with "null function or function signature mismatch".
 - Bodies: `bodyInterface.RemoveBody(id)` then `bodyInterface.DestroyBody(id)`.
 - Getters like `body.GetPosition()` return a temporary view: copy the numbers out
   immediately (`p.GetX()`), don't keep the object across calls.

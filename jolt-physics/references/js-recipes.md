@@ -45,11 +45,22 @@ const bodyInterface = physicsSystem.GetBodyInterface();
 
 ## 2. Bodies
 
+In JS, `BodyCreationSettings` takes a built **`Shape`**, never `ShapeSettings` (passing settings
+crashes inside WASM with "null function or function signature mismatch"). Build shapes first:
+
 ```js
-function addBody(shapeSettingsOrShape, pos, rot, motion, layer, { mass, friction, restitution } = {}) {
+// ShapeSettings -> Shape, keeping our own reference while the settings are freed
+function makeShape(settings) {
+  const r = settings.Create();
+  if (r.HasError()) throw new Error(r.GetError().c_str());
+  const shape = r.Get(); shape.AddRef(); r.Clear(); Jolt.destroy(settings);
+  return shape;                     // call shape.Release() once a body holds it
+}
+
+function addBody(shape, pos, rot, motion, layer, { mass, friction, restitution } = {}) {
   const p = new Jolt.RVec3(pos.x, pos.y, pos.z);
   const q = rot ? new Jolt.Quat(rot.x, rot.y, rot.z, rot.w) : Jolt.Quat.prototype.sIdentity();
-  const cs = new Jolt.BodyCreationSettings(shapeSettingsOrShape, p, q, motion, layer);
+  const cs = new Jolt.BodyCreationSettings(shape, p, q, motion, layer);
   if (friction !== undefined) cs.mFriction = friction;
   if (restitution !== undefined) cs.mRestitution = restitution;
   if (mass !== undefined) {
@@ -63,9 +74,9 @@ function addBody(shapeSettingsOrShape, pos, rot, motion, layer, { mass, friction
   return body;
 }
 
-const floor = addBody(new Jolt.BoxShapeSettings(new Jolt.Vec3(50, 0.5, 50), 0.05),
+const floor = addBody(makeShape(new Jolt.BoxShapeSettings(new Jolt.Vec3(50, 0.5, 50), 0.05)),
   { x: 0, y: -0.5, z: 0 }, null, Jolt.EMotionType_Static, L_STATIC);
-const ball = addBody(new Jolt.SphereShapeSettings(0.5),
+const ball = addBody(new Jolt.SphereShape(0.5),          // simple shapes also have direct constructors
   { x: 0, y: 5, z: 0 }, null, Jolt.EMotionType_Dynamic, L_MOVING);
 physicsSystem.OptimizeBroadPhase();   // once, after the level is loaded
 ```
@@ -148,6 +159,9 @@ static sensor detect sleeping or kinematic bodies, set
 ## 6. Buoyancy (water volume)
 
 ```js
+// Waves: fit a plane to your wave function under the hull each step (mean height + slopes along and
+// across), pass its point and normal; Jolt computes the exact submerged volume of the hull below it.
+// Tune `buoyancy` so the body floats at its drawn waterline: equilibrium submerged volume = total volume / buoyancy.
 // 1. sensor box covering the water, on L_STATIC (collides with L_MOVING)
 // 2. listener records bodies touching it into a Set each step
 // 3. after jolt.Step:
