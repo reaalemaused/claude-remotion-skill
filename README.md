@@ -85,6 +85,18 @@ cp -r claude-remotion-skill/remotion-motion-graphics .claude/skills/
 
 **Update later:** run `git pull` in your clone, then copy the folder again (on Desktop, re-upload the `.skill` file).
 
+## 🎮 Game-dev skills in this repo
+
+These are separate skills. Install each one the same way: copy its folder to `~/.claude/skills/`, or upload its `.skill` file.
+
+| Skill | Covers |
+|---|---|
+| [`jolt-physics`](jolt-physics/SKILL.md) | Jolt Physics (C++) and JoltPhysics.js: rigid bodies, buoyancy, vehicles, characters |
+| [`terrain3d`](terrain3d/SKILL.md) | Terrain3D for Godot 4: sculpt and paint big terrains, foliage instancing, collision, navmesh |
+| [`godot-voxel`](godot-voxel/SKILL.md) | Zylann's Voxel Tools for Godot 4: blocky and smooth voxel worlds, digging, caves, saving |
+| [`recast-navigation`](recast-navigation/SKILL.md) | Recast & Detour (C++) and recast-navigation-js (Three.js): navmeshes, pathfinding, crowds, obstacles |
+| [`effekseer`](effekseer/SKILL.md) | Effekseer VFX: EffekseerForWebGL with Three.js, plus native runtimes |
+
 ## 🎯 Usage
 
 Just talk to Claude normally — the skill triggers itself:
